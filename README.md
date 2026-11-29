@@ -3,6 +3,10 @@
 > **Intellina Assignment / Hackathon PS 2026 Reference Implementation**  
 > *"Unlike standard chatbots that wait passively for a student to ask questions, GapFinder acts like a study doctor. It ingests course materials, tests understanding with grounded questions, diagnoses exact knowledge gaps, and prescribes an adaptive, time-bound revision plan."*
 
+🌐 **Live Application URL:** [https://intellina-assignment-rizz.onrender.com](https://intellina-assignment-rizz.onrender.com)  
+📂 **GitHub Repository:** [https://github.com/RambihariPatel/Intellina-Assignment.git](https://github.com/RambihariPatel/Intellina-Assignment.git)  
+🔑 **Demo Credentials:** `student@demo.com` / `demo123`
+
 ---
 
 ## 🎯 Final Outcome & Core Capabilities

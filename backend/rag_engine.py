@@ -8,7 +8,11 @@ from ingestion import get_user_collection
 
 def resolve_api_key(override_key: Optional[str] = None) -> Optional[str]:
     key = (override_key or os.getenv("GEMINI_API_KEY") or "").strip()
-    if not key or key == "your_gemini_api_key_here":
+    # Strip any accidental wrapping quotes
+    key = key.strip("'\"")
+    if not key or key.lower() in ("your_gemini_api_key_here", "dummy", "placeholder", "none", "null", "false"):
+        return None
+    if len(key) < 15:  # Valid Google API keys are ~39 characters starting with AIza
         return None
     return key
 
@@ -93,23 +97,27 @@ def generate_with_gemini(
 ) -> Optional[str]:
     """
     Stage B of RAG: Constrained synthesis using Google Gemini.
-    Returns None if no valid API key is configured.
+    Returns None if no valid API key is configured or if an API error occurs.
     """
     resolved_key = resolve_api_key(api_key)
     if not resolved_key:
         return None
 
-    client = genai.Client(api_key=resolved_key)
-    config = types.GenerateContentConfig(
-        temperature=0.2,
-        response_mime_type="application/json" if json_mode else "text/plain",
-    )
-    response = client.models.generate_content(
-        model="gemini-2.5-flash",
-        contents=prompt,
-        config=config,
-    )
-    return response.text
+    try:
+        client = genai.Client(api_key=resolved_key)
+        config = types.GenerateContentConfig(
+            temperature=0.2,
+            response_mime_type="application/json" if json_mode else "text/plain",
+        )
+        response = client.models.generate_content(
+            model="gemini-2.5-flash",
+            contents=prompt,
+            config=config,
+        )
+        return response.text
+    except Exception as e:
+        print(f"[Gemini API Warning] {e}. Falling back to deterministic grounded synthesis.")
+        return None
 
 
 def answer_topic_question(

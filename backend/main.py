@@ -42,6 +42,8 @@ async def lifespan(app: FastAPI):
     db = SessionLocal()
     try:
         seed_demo_data(db)
+    except Exception as e:
+        print(f"[Lifespan Notice] Seeding warning: {e}")
     finally:
         db.close()
     yield
